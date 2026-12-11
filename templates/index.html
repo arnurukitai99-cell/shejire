@@ -1,0 +1,518 @@
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #081525;
+        color: white;
+    }
+
+    header {
+        text-align: center;
+        padding: 65px 20px;
+        background: linear-gradient(135deg, #102d4d, #075b60);
+        border-bottom: 3px solid #d8ae55;
+    }
+
+    header h1 {
+        font-size: 38px;
+        color: #f5cf78;
+        margin-bottom: 15px;
+    }
+
+    header p {
+        color: #d5e3ed;
+        font-size: 17px;
+    }
+
+    .container {
+        max-width: 1150px;
+        margin: auto;
+        padding: 30px 20px;
+    }
+
+    .intro {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .intro h2 {
+        color: #f5cf78;
+    }
+
+    .search {
+        display: block;
+        width: 100%;
+        max-width: 500px;
+        margin: 20px auto;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #456078;
+        background: #14283c;
+        color: white;
+        font-size: 16px;
+    }
+
+    .years {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 12px;
+    }
+
+    .year {
+        padding: 20px 10px;
+        background: #14283c;
+        color: #f5cf78;
+        border: 1px solid #36536b;
+        border-radius: 12px;
+        font-size: 19px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .year:hover {
+        background: #b48b42;
+        color: #081525;
+        transform: translateY(-4px);
+    }
+
+    .year.active {
+        background: #d8ae55;
+        color: #081525;
+    }
+
+    .details {
+        display: none;
+        margin-top: 35px;
+        padding: 30px;
+        border-radius: 16px;
+        background: #14283c;
+        border: 1px solid #d8ae55;
+    }
+
+    .details h2 {
+        color: #f5cf78;
+        font-size: 27px;
+    }
+
+    .details p {
+        line-height: 1.8;
+        color: #d9e4ed;
+        font-size: 17px;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 8px 14px;
+        margin: 5px;
+        background: #25465b;
+        color: #f5cf78;
+        border-radius: 20px;
+    }
+
+    .close {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        background: #d8ae55;
+        color: #081525;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    footer {
+        text-align: center;
+        padding: 30px;
+        color: #9aafc0;
+        border-top: 1px solid #36536b;
+        margin-top: 50px;
+    }
+
+    @media(max-width: 600px) {
+        header h1 {
+            font-size: 27px;
+        }
+
+        .details {
+            padding: 20px;
+        }
+    }
+</style>
+
+<h2 style="text-align:center; color:gold;">📜 Тәуелсіздік Шежіресі</h2>
+<p style="text-align:center; color:white;">1986 - 2026 | Жылды бас — оқиғасы ашылады</p>
+
+<div id="shejire" style="max-width:650px; margin:20px auto;"></div>
+
+<script>
+const shejireData = {
+"1986": "Желтоқсан оқиғасы — жастардың тәуелсіздікке жол ашқан көтерілісі.",
+"1991": "16 желтоқсан — Қазақстан Тәуелсіздігін жариялады.",
+"1992": "Ту, Елтаңба, Әнұран қабылданды. Қазақстан БҰҰ-ға мүше болды.",
+"1993": "Алғашқы Конституция қабылданды. Ұлттық валюта — теңге енгізілді.",
+"1994": "Семей ядролық полигоны жабылды.",
+"1995": "Жаңа Конституция қабылданды. Қазақстан халқы Ассамблеясы құрылды.",
+"1996": "Қазақстанның 5 жылдығы кең көлемде тойланды.",
+"1997": "Астана жаңа астана болып жарияланды.",
+"1998": "Астанаға көшу басталды. Ақмола Астана деп аталды.",
+"1999": "Астананың алғашқы туған күні тойланды.",
+"2000": "Мәдениетті қолдау жылы. Жаңа мыңжылдық басталды.",
+"2001": "Тәуелсіздіктің 10 жылдығы.",
+"2002": "Жер туралы жаңа Заң қабылданды.",
+"2003": "Ауыл жылы деп жарияланды.",
+"2004": "Білім беруді дамыту бағдарламасы басталды.",
+"2005": "Мемлекеттік тілді дамытуға көңіл бөлінді.",
+"2006": "Қазақстан ЕҚЫҰ-ға төрағалыққа дайындала бастады.",
+"2007": "«Мәдени мұра» бағдарламасы басталды.",
+"2008": "Астанада жаңа нысандар салынды.",
+"2009": "Қазақстанның жастар саясаты күшейді.",
+"2010": "Қазақстан ЕҚЫҰ-ға төраға болды. Астанада саммит өтті.",
+"2011": "Тәуелсіздіктің 20 жылдығы. Азиада өтті.",
+"2012": "«Қазақстан-2050» стратегиясы жарияланды.",
+"2013": "«Болашақ» бағдарламасы кеңейді.",
+"2014": "«Нұрлы жол» бағдарламасы басталды.",
+"2015": "Қазақстан Дүниежүзілік сауда ұйымына кірді.",
+"2016": "Тәуелсіздіктің 25 жылдығы.",
+"2017": "Астанада ЭКСПО-2017 көрмесі өтті.",
+"2018": "Рухани жаңғыру бағдарламасы жалғасты.",
+"2019": "Астана қаласы Нұр-Сұлтан деп аталды. Жаңа Президент сайланды.",
+"2020": "Пандемия кезеңі. Халық бірлігін көрсетті.",
+"2021": "Тәуелсіздіктің 30 жылдығы.",
+"2022": "Жаңа Қазақстан. Конституцияға өзгерістер енгізілді.",
+"2023": "Ұлттық құрылтай жұмысы күшейді.",
+"2024": "Таза Қазақстан, жаңа реформалар жылы.",
+"2025": "Жұмысшы мамандықтары жылы.",
+"2026": "Тәуелсіздікке 35 жыл! 🇰🇿 Біз — тәуелсіз елдің ұрпағымыз."
+};
+
+let html = "";
+for (let year in shejireData) {
+  html += `
+  <div onclick="toggleYear('${year}')" style="background:#1a2a6c; color:white; padding:14px; margin:8px; border-radius:12px; cursor:pointer; border-left:5px solid gold;">
+    <b>${year}</b> — ${shejireData[year].split(" — ")[0].slice(0,30)} ▼
+  </div>
+  <div id="y${year}" style="display:none; background:white; color:black; padding:15px; margin:0 8px 10px 8px; border-radius:0 0 12px 12px;">
+    ${shejireData[year]}
+  </div>`;
+}
+document.getElementById("shejire").innerHTML = html;
+
+function toggleYear(year) {
+  var el = document.getElementById("y" + year);
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+</script>
+    <h2 id='eventTitle'></h2>
+    <span class='tag' id='eventYear'></span>
+    <span class='tag' id='eventCountry'></span>
+    <span class='tag' id='eventCategory'></span>
+
+    <p><strong>Күні:</strong> <span id='eventDate'></span></p>
+    <p><strong>Оқиға туралы:</strong></p>
+    <p id='eventDescription'></p>
+    <p><strong>Тарихи маңызы:</strong></p>
+    <p id='eventImportance'></p>
+
+    <button class='close' onclick='closeDetails()'>Жабу</button>
+</div>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #081525;
+        color: white;
+    }
+
+    header {
+        text-align: center;
+        padding: 65px 20px;
+        background: linear-gradient(135deg, #102d4d, #075b60);
+        border-bottom: 3px solid #d8ae55;
+    }
+
+    header h1 {
+        font-size: 38px;
+        color: #f5cf78;
+        margin-bottom: 15px;
+    }
+
+    header p {
+        color: #d5e3ed;
+        font-size: 17px;
+    }
+
+    .container {
+        max-width: 1150px;
+        margin: auto;
+        padding: 30px 20px;
+    }
+
+    .intro {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .intro h2 {
+        color: #f5cf78;
+    }
+
+    .search {
+        display: block;
+        width: 100%;
+        max-width: 500px;
+        margin: 20px auto;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #456078;
+        background: #14283c;
+        color: white;
+        font-size: 16px;
+    }
+
+    .years {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 12px;
+    }
+
+    .year {
+        padding: 20px 10px;
+        background: #14283c;
+        color: #f5cf78;
+        border: 1px solid #36536b;
+        border-radius: 12px;
+        font-size: 19px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .year:hover {
+        background: #b48b42;
+        color: #081525;
+        transform: translateY(-4px);
+    }
+
+    .year.active {
+        background: #d8ae55;
+        color: #081525;
+    }
+
+    .details {
+        display: none;
+        margin-top: 35px;
+        padding: 30px;
+        border-radius: 16px;
+        background: #14283c;
+        border: 1px solid #d8ae55;
+    }
+
+    .details h2 {
+        color: #f5cf78;
+        font-size: 27px;
+    }
+
+    .details p {
+        line-height: 1.8;
+        color: #d9e4ed;
+        font-size: 17px;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 8px 14px;
+        margin: 5px;
+        background: #25465b;
+        color: #f5cf78;
+        border-radius: 20px;
+    }
+
+    .close {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        background: #d8ae55;
+        color: #081525;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    footer {
+        text-align: center;
+        padding: 30px;
+        color: #9aafc0;
+        border-top: 1px solid #36536b;
+        margin-top: 50px;
+    }
+
+    @media(max-width: 600px) {
+        header h1 {
+            font-size: 27px;
+        }
+
+        .details {
+            padding: 20px;
+        }
+    }
+    /* ===== PREMIUM HISTORY DESIGN ===== */
+
+:root {
+    --gold: #d6b36a;
+    --dark: #071525;
+    --blue: #102b49;
+    --light: #f5e8c8;
+}
+
+body {
+    background: linear-gradient(135deg, #061321, #102b49);
+    color: #f5e8c8;
+    font-family: Georgia, serif;
+    margin: 0;
+}
+
+header {
+    background: linear-gradient(120deg, #071525, #183c60);
+    padding: 65px 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--gold);
+}
+
+header h1 {
+    color: var(--gold);
+    font-size: 38px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.intro {
+    text-align: center;
+    padding: 30px 15px;
+    color: #e5d4ad;
+}
+
+.search {
+    display: block;
+    width: 80%;
+    max-width: 500px;
+    margin: 25px auto;
+    padding: 16px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: #102b49;
+    color: white;
+    font-size: 16px;
+}
+
+.search:focus {
+    outline: 2px solid var(--gold);
+}
+
+.years {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 30px;
+}
+
+.years button {
+    background: #102b49;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 15px 23px;
+    border-radius: 10px;
+    font-size: 17px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.years button:hover {
+    background: var(--gold);
+    color: #071525;
+    transform: translateY(-4px);
+}
+
+.details {
+    background: #102b49;
+    border: 1px solid var(--gold);
+    border-radius: 18px;
+    padding: 35px;
+    margin: 35px auto;
+    max-width: 800px;
+    box-shadow: 0 10px 35px #0008;
+}
+
+.details h2 {
+    color: var(--gold);
+}
+
+.tag {
+    display: inline-block;
+    background: #244766;
+    color: var(--gold);
+    padding: 7px 12px;
+    border-radius: 20px;
+    margin: 5px;
+}
+
+.close {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 25px;
+    cursor: pointer;
+}
+
+footer {
+    color: var(--gold);
+    border-top: 1px solid var(--gold);
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h1>🇰🇿 ТӘУЕЛСІЗДІК ШЕЖІРЕСІ</h1>
+    <p>1991 — 2026</p>
+</header>
+
+<div class="years">
+    {% for year in years %}
+    <button data-year="{{ year }}">{{ year }}</button>
+    {% endfor %}
+</div>
+
+<div class="details" id="details" style="display:none;"></div>
+
+<script>
+let allEvents = [];
+fetch('/api/events').then(r => r.json()).then(d => allEvents = d);
+
+document.querySelectorAll('.years button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const year = btn.dataset.year;
+        const found = allEvents.filter(e => String(e.year) === String(year));
+        const box = document.getElementById('details');
+        box.style.display = 'block';
+        box.innerHTML = found.map(e => `
+            <h2>${e.year} жыл</h2>
+            <h3>${e.title}</h3>
+            <p><b>${e.date}</b></p>
+            <p>${e.description}</p>
+            <p><b>Маңызы:</b> ${e.importance}</p>
+        `).join('');
+        box.scrollIntoView({behavior: 'smooth'});
+    });
+});
+</script>
+
+</body>
+</html>
